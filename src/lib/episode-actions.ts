@@ -18,7 +18,7 @@ const denied = { ok: false, error: '관리자 로그인이 필요해요. 다시 
 async function save(change: EpisodeChange): Promise<EpisodeResult> {
   try {
     const setup = getSetupStatus();
-    if (setup.kind === 'none') {
+    if (setup.kind === 'none' || setup.problem) {
       return { ok: false, error: setup.problem ?? '저장소가 연결되지 않았어요' };
     }
     return await publishEpisode(getStorage(), requireSecret(), change, (workId) => {

@@ -1,3 +1,4 @@
+import { normalizeBaseUrl } from '@/core/blob-url';
 import { isValidManifestSecret } from '@/core/keys';
 import { blobStorageFromEnv } from './storage-blob';
 import { LocalStorage } from './storage-local';
@@ -41,24 +42,30 @@ export function makeStorage(env: Env) {
 let driver: ReturnType<typeof makeStorage> | undefined;
 const current = () => driver ??= makeStorage(process.env);
 export function getStorage(): Storage { return current().storage; }
-export function getSetupStatus() {
-  const source = current();
+export function getSetupStatus(env: Env = process.env) {
+  const source = env === process.env ? current() : makeStorage(env);
   const variables = {
-    ADMIN_PASSWORD: !!process.env.ADMIN_PASSWORD,
-    SESSION_PASSWORD: !!process.env.SESSION_PASSWORD,
-    MANIFEST_SECRET: !!process.env.MANIFEST_SECRET,
-    BLOB_READ_WRITE_TOKEN: !!process.env.BLOB_READ_WRITE_TOKEN,
-    IMAGE_BASE_URL: !!process.env.IMAGE_BASE_URL,
-    SITE_URL: !!process.env.SITE_URL,
+    ADMIN_PASSWORD: !!env.ADMIN_PASSWORD,
+    SESSION_PASSWORD: !!env.SESSION_PASSWORD,
+    MANIFEST_SECRET: !!env.MANIFEST_SECRET,
+    BLOB_READ_WRITE_TOKEN: !!env.BLOB_READ_WRITE_TOKEN,
+    IMAGE_BASE_URL: !!env.IMAGE_BASE_URL,
+    SITE_URL: !!env.SITE_URL,
   };
-  const invalid: string[] = [];
-  if ((process.env.ADMIN_PASSWORD?.length ?? 0) < 16) invalid.push('ADMIN_PASSWORD');
-  if ((process.env.SESSION_PASSWORD?.length ?? 0) < 32) invalid.push('SESSION_PASSWORD');
-  if (!getManifestSecret().value) invalid.push('MANIFEST_SECRET');
+  const authInvalid: string[] = [];
+  if ((env.ADMIN_PASSWORD?.length ?? 0) < 16) authInvalid.push('ADMIN_PASSWORD');
+  if ((env.SESSION_PASSWORD?.length ?? 0) < 32) authInvalid.push('SESSION_PASSWORD');
+  const invalid = [...authInvalid];
+  if (!getManifestSecret(env).value) invalid.push('MANIFEST_SECRET');
   if (source.kind === 'none' && !variables.BLOB_READ_WRITE_TOKEN) invalid.push('BLOB_READ_WRITE_TOKEN');
+  if (env.IMAGE_BASE_URL?.trim() && !normalizeBaseUrl(env.IMAGE_BASE_URL)) invalid.push('IMAGE_BASE_URL');
   return {
-    kind: source.kind, variables, invalid,
+    kind: source.kind,
+    variables,
+    authReady: authInvalid.length === 0,
+    authInvalid,
+    invalid,
     baseFrom: source.kind === 'blob' ? source.baseFrom : undefined,
-    problem: source.kind === 'none' ? source.problem : getManifestSecret().problem,
+    problem: source.kind === 'none' ? source.problem : getManifestSecret(env).problem,
   };
 }

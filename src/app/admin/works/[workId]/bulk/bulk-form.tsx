@@ -70,6 +70,7 @@ export default function BulkForm({ workId, driver, snapshot }: Props) {
   const invalid = rows.some((row, i) => !saved.has(row.id) && issues[i]);
   const complete = rows.length > 0 && remaining.length === 0;
   const busy = phase !== null;
+  const disconnected = driver === 'none';
   const returnPath = `/admin/works/${workId}`;
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -81,7 +82,7 @@ export default function BulkForm({ workId, driver, snapshot }: Props) {
   async function select(input: HTMLInputElement, mode: 'zip' | 'folder') {
     const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!files.length || controller.current) return;
+    if (!files.length || controller.current || disconnected) return;
     const job = controller.current = new AbortController();
     setStatus('draft');
     setError('');
@@ -111,7 +112,7 @@ export default function BulkForm({ workId, driver, snapshot }: Props) {
   }
 
   async function submit() {
-    if (controller.current || invalid || !remaining.length) return;
+    if (controller.current || invalid || !remaining.length || disconnected) return;
     const job = controller.current = new AbortController();
     setError('');
     setPhase('upload');
@@ -161,14 +162,15 @@ export default function BulkForm({ workId, driver, snapshot }: Props) {
           <p>한 화씩 폴더에 담아 주세요. 폴더 이름의 첫 숫자가 화 번호가 돼요.</p>
           <p className="adm-note">원고가 바로 들어 있으면 한 화로 묶어요. 한 화에 30장, 한 장에 30MB까지 가능해요.</p>
         </div>
-        <input ref={zip} hidden disabled={!ready || busy} type="file" aria-label="ZIP 파일" accept=".zip,application/zip"
+        <input ref={zip} hidden disabled={!ready || busy || disconnected} type="file" aria-label="ZIP 파일" accept=".zip,application/zip"
           data-testid="bulk-zip" onChange={e => select(e.currentTarget, 'zip')} />
-        <input ref={folder} hidden disabled={!ready || busy} type="file" aria-label="원고 폴더" multiple webkitdirectory=""
+        <input ref={folder} hidden disabled={!ready || busy || disconnected} type="file" aria-label="원고 폴더" multiple webkitdirectory=""
           data-testid="bulk-folder" onChange={e => select(e.currentTarget, 'folder')} />
         <div className="adm-row">
-          <button className="adm-btn is-primary" disabled={!ready || busy} onClick={() => zip.current?.click()}>ZIP 고르기</button>
-          <button className="adm-btn" disabled={!ready || busy} onClick={() => folder.current?.click()}>폴더 고르기</button>
+          <button className="adm-btn is-primary" disabled={!ready || busy || disconnected} onClick={() => zip.current?.click()}>ZIP 고르기</button>
+          <button className="adm-btn" disabled={!ready || busy || disconnected} onClick={() => folder.current?.click()}>폴더 고르기</button>
         </div>
+        {disconnected && <p className="adm-error" role="alert" data-testid="bulk-disconnected">저장소가 연결되지 않았어요. 관리 홈의 저장소 점검에서 연결 상태를 확인해 주세요.</p>}
         <p className="adm-note">휴대폰에서 폴더가 열리지 않으면 ZIP을 고르거나 <Link className={styles.link}
           href={`${returnPath}/new`}>한 화씩 올려 주세요.</Link></p>
       </section>
@@ -241,7 +243,7 @@ export default function BulkForm({ workId, driver, snapshot }: Props) {
       ) : complete ? (
         <Link href={returnPath} className="adm-btn is-primary">화 목록 확인하기</Link>
       ) : rows.length > 0 && (
-        <button className="adm-btn is-primary" disabled={invalid} data-testid="bulk-submit" onClick={submit}>
+        <button className="adm-btn is-primary" disabled={invalid || disconnected} data-testid="bulk-submit" onClick={submit}>
           {error ? '이어서 올리기' : `${remaining.length}화 올리기`}
         </button>
       )}

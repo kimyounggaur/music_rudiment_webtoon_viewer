@@ -1,5 +1,6 @@
 import { getPayloadFromClientToken } from '@vercel/blob/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GET as exportList } from '@/app/admin/export/route';
 import { POST as upload } from '@/app/api/upload/route';
 import { POST as local } from '@/app/api/local-upload/route';
 import { GRANT_MAX_BYTES } from '@/core/upload-rules';
@@ -14,7 +15,10 @@ let driver: 'local' | 'blob' | 'none';
 vi.mock('@/lib/session', () => ({ isAdmin: vi.fn() }));
 vi.mock('@/lib/purge', () => ({ purgeReaderCaches: vi.fn() }));
 vi.mock('@/server/storage', () => ({
-  getSetupStatus: () => ({ kind: driver }),
+  getSetupStatus: () => ({
+    kind: driver,
+    problem: driver === 'none' ? '저장소가 연결되지 않았어요' : undefined,
+  }),
   getStorage: () => storage,
   requireSecret: () => 'only_for_test_123456',
 }));
@@ -63,6 +67,12 @@ describe('올리기 권한', () => {
     driver = 'blob';
     expect((await uploadLocal()).status).toBe(404);
     expect(storage.size).toBe(0);
+  });
+
+  it('저장소가 연결되지 않았으면 목록 내보내기와 화 저장을 거절한다', async () => {
+    driver = 'none';
+    expect((await exportList()).status).toBe(503);
+    expect(await addEpisodeAction({} as EpisodeInput)).toMatchObject({ ok: false, error: expect.stringContaining('연결') });
   });
 
   it('알 수 없는 요청과 목록 경로는 거절한다', async () => {

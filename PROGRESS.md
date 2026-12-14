@@ -132,3 +132,11 @@
 - **README 설명 오타 수정**: 줄바꿈(`\n`) 오타를 고치고 뷰어 화면 모드 버튼 설명을 실제 동작에 맞췄다.
 
 Windows 환경에서 `npm run lint`, `npm run typecheck`, 단위 시험 24파일 307건, 시안 대응 검사 37건, 운영 빌드(`npm run build`), Chromium 흐름 시험 12파일 78건을 모두 통과했다. 실제 휴대폰 Safari·Chrome과 구형 Safari(17.5 미만) 실기는 확인하지 않았다.
+
+## 2026-12-15 저장소 미연결 처리 개선
+
+- **관리자 로그인과 저장소 연결 준비 상태 분리**: `getSetupStatus`에 인증 전용 준비 여부(`authReady`)를 분리해 `ADMIN_PASSWORD`·`SESSION_PASSWORD`만 갖춰지면 저장소 토큰이나 `IMAGE_BASE_URL`·`MANIFEST_SECRET`에 문제가 있어도 로그인 후 `/admin`과 `/admin/diagnostics`에서 상태를 확인할 수 있게 했다.
+- **저장소 미연결·목록 비밀 값 오류 시 작업 차단**: 관리 홈, 작품/사이트 액션, 화 저장 액션, 목록 내보내기(`/admin/export`)에서 빈 목록(`200`)이나 잘못된 사용량(`0B`)을 보이지 않고 오류 안내를 돌려주도록 보강했다.
+- **대량 업로드·표지 편집 사전 차단**: `driver === 'none'`일 때 여러 화 한꺼번에 올리기 화면과 표지 바꾸기 버튼을 비활성화하고 안내 문구를 표시했다.
+
+Windows 환경에서 `npm run lint`, `npm run typecheck`, 단위 시험 24파일 312건, 시안 대응 검사 37건, 운영 빌드(`npm run build`), Chromium 흐름 시험 12파일 78건을 모두 통과했다. 저장소 미연결 상태의 실제 브라우저 화면과 Vercel 운영 환경은 확인하지 않았다.

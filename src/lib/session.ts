@@ -5,8 +5,7 @@ import { getIronSession } from 'iron-session';
 import { getSetupStatus } from '@/server/storage';
 
 export function ready() {
-  const state = getSetupStatus();
-  return !state.problem && !state.invalid.length;
+  return getSetupStatus().authReady;
 }
 export function samePassword(a: string, b: string) {
   const digest = (s: string) => createHash('sha256').update(s).digest();

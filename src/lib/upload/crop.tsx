@@ -171,5 +171,5 @@ export function CropPicker({ kind, disabled, onSave, onActive }: CropPickerProps
 export function CoverPicker({ workId, driver, onSave }: {
   workId: string; driver: Driver; onSave: (cover: ImageRef) => Promise<void>;
 }) {
-  return <CropPicker kind="cover" onSave={async copy => onSave(await uploadCover(driver, workId, copy))} />;
+  return <CropPicker kind="cover" disabled={driver === 'none'} onSave={async copy => onSave(await uploadCover(driver, workId, copy))} />;
 }

@@ -1,9 +1,14 @@
 import { isAdmin } from '@/lib/session';
-import { getStorage, requireSecret } from '@/server/storage';
+import { getSetupStatus, getStorage, requireSecret } from '@/server/storage';
 import { snapshot } from '../maintenance';
+
+const unavailable = () => new Response('목록을 읽을 수 없어요. 저장소 연결을 확인해 주세요.', {
+  status: 503, headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store' },
+});
 
 export async function GET() {
   if (!await isAdmin()) return new Response(null, { status: 401 });
+  if (getSetupStatus().kind === 'none') return unavailable();
   try {
     const data = await snapshot(getStorage(), requireSecret());
     const exportedAt = new Date().toISOString();
@@ -15,8 +20,6 @@ export async function GET() {
       },
     });
   } catch {
-    return new Response('목록을 읽을 수 없어요. 저장소 연결을 확인해 주세요.', {
-      status: 503, headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store' },
-    });
+    return unavailable();
   }
 }

@@ -29,7 +29,8 @@ const stale = { stale: true, error: '다른 창에서 먼저 고쳤어요. 다�
 
 function failure(e: unknown): Result {
   if (e instanceof StaleRevError) return stale;
-  if (getSetupStatus().kind === 'none') return { error: '저장소가 연결되지 않았어요.' };
+  const problem = getSetupStatus().problem;
+  if (problem) return { error: problem };
   return { error: '작업을 마치지 못했어요. 저장소 연결과 목록을 확인해 주세요.' };
 }
 
@@ -149,6 +150,8 @@ export async function deleteWorkAction(id: string, rev: string, workRev: string)
 
 export async function refreshReaderAction(): Promise<Result> {
   if (!await isAdmin()) return denied;
+  const problem = getSetupStatus().problem;
+  if (problem) return { error: problem };
   try {
     const library = await readLibrary();
     purgeReaderCaches({ library: true, workIds: library.works.map(w => w.id) });
@@ -158,12 +161,16 @@ export async function refreshReaderAction(): Promise<Result> {
 
 export async function scanAction(): Promise<Result> {
   if (!await isAdmin()) return denied;
+  const problem = getSetupStatus().problem;
+  if (problem) return { error: problem };
   try { return { scan: await scanOrphans(getStorage(), requireSecret()) }; }
   catch { return { error: '목록을 확인하지 못했어요. 저장소와 목록 설정을 점검해 주세요.' }; }
 }
 
 export async function cleanAction(token: string): Promise<Result> {
   if (!await isAdmin()) return denied;
+  const problem = getSetupStatus().problem;
+  if (problem) return { error: problem };
   try {
     const count = await cleanOrphans(getStorage(), requireSecret(), token);
     if (count === null) return { error: '남은 파일이 바뀌었어요. 다시 찾아 주세요.' };

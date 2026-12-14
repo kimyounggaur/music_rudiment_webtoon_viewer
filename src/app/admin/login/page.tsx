@@ -7,13 +7,13 @@ import { LoginForm } from './form';
 
 async function LoginPanel() {
   if (await isAdmin()) redirect('/admin');
-  const { problem, invalid } = getSetupStatus();
+  const { authReady, problem, invalid } = getSetupStatus();
   return <main className="adm-card adm-stack" style={{width:'100%',maxWidth:390,margin:'10svh auto'}}>
     <Link href="/" className="adm-row" style={{font:'400 26px var(--display)',width:'fit-content',minHeight:44}}>
       <picture><img alt="" src="/icon.svg" width="34" height="34" /></picture>툰서랍
     </Link>
     <h1>관리자 로그인</h1>
-    {problem || invalid.length ? <section data-testid="setup">
+    {!authReady ? <section data-testid="setup">
       <h2>아직 안 갖춰졌어요</h2>
       <p className="adm-note">서버에서 다음 설정을 확인해 주세요.</p>
       <ul>{invalid.map(name => <li key={name}><code>{name}</code></li>)}</ul>

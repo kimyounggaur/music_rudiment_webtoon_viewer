@@ -69,7 +69,7 @@ async function Dashboard() {
           <span aria-hidden>＋</span> 새 작품
         </Link>
       </div>
-      {!data || setup.kind === 'none'
+      {!data || setup.kind === 'none' || setup.problem
         ? <p className="adm-card adm-error">{setup.problem || '목록을 불러오지 못했어요. 저장소 점검에서 연결 상태를 확인해 주세요.'}</p>
         : !data.library.works.length
           ? <p className="adm-card">아직 작품이 없어요. 새 작품을 만들고 첫 화를 올려 보세요.</p>
@@ -88,7 +88,7 @@ async function Dashboard() {
               ))}
             </ul>}
 
-      {data && <Usage bytes={totalBytes(data.library, data.manifests)} />}
+      {data && !setup.problem && <Usage bytes={totalBytes(data.library, data.manifests)} />}
       <section className="adm-card adm-stack">
         <h2>사이트와 저장소</h2>
         <div className="adm-tools">
