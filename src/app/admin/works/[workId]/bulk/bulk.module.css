@@ -1,0 +1,9 @@
+.link { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.rows, .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.rows { list-style: none; padding: 0; }
+.fields { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
+.fields input[inputmode=numeric] { font-family: var(--mono); }
+.status { max-width: 300px; }
+@media (max-width: 420px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,12 @@
+.diag-vars { display:grid; gap:8px; margin:0; }
+.diag-vars > div { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
+.diag-vars dt { font:500 13px/1.5 var(--mono); }
+.diag-vars dd { margin:0; }
+.diag-checks { list-style:none; padding:0; border-top:2px solid var(--ink); }
+.diag-checks li {
+  display:grid; align-items:center; grid-template-columns:2ch minmax(0, 1fr) auto;
+  gap:12px; padding:14px 2px; border-bottom:1px solid var(--line); font-size:15px;
+}
+.diag-checks li > span { font-family:var(--mono); }
+.diag-checks li[data-result="대기"] > span:first-child { color:var(--ink-2); }
+.diag-checks li > span:last-child { white-space:nowrap; }

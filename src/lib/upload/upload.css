@@ -1,0 +1,34 @@
+.up-pick { position:relative; overflow:hidden; cursor:pointer; max-width:100%; }
+.up-pick input[type=file] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.up-pick:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
+.up-pick:has(:disabled) { opacity:.6; cursor:wait; }
+.up-picker, .up-crop { display:grid; gap:12px; min-width:0; max-width:100%; grid-template-columns:minmax(0,1fr); }
+.up-crop { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px; margin:0; }
+.up-crop legend { font-weight:600; }
+.up-stage { touch-action:none; user-select:none; position:relative; overflow:hidden; margin:auto; cursor:grab; }
+.up-stage:active { cursor:grabbing; }
+.up-stage img { width:100%; height:100%; background:#fff; pointer-events:none; }
+.up-frame { position:absolute; pointer-events:none; box-shadow:0 0 0 500px #04061596, inset 0 0 0 2px white, inset 0 0 0 4px #2f4bff; }
+.up-range { display:grid; align-items:center; gap:8px; grid-template-columns:32px minmax(0,1fr) 48px; font-size:14px; }
+.up-range input { height:44px; min-width:0; width:100%; cursor:pointer; }
+.up-range span { text-align:right; font-variant-numeric:tabular-nums; }
+.up-empty { display:grid; justify-items:center; text-align:center; gap:12px; padding:36px 12px; background:var(--tint); border:1px dashed var(--accent); border-radius:12px; }
+.up-list { list-style:none; padding:0; border-top:2px solid var(--ink); }
+.up-list li { display:grid; grid-template-columns:3ch 60px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+.up-photo, .up-thumb, .up-cover { width:60px; height:80px; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:var(--paper); }
+.up-thumb { height:60px; }
+.up-photo img, .up-thumb img, .up-cover img { width:100%; height:100%; object-fit:cover; object-position:top; }
+.up-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.up-controls .adm-btn { padding-inline:10px; }
+.up-detail { min-width:0; display:grid; gap:4px; font-variant-numeric:tabular-nums; }
+.up-size { font-size:13px; color:var(--accent); font-weight:600; }
+.up-summary { display:grid; grid-template-columns:60px minmax(0,1fr) 60px minmax(0,1fr); gap:12px; align-items:center; }
+.up-progress progress { width:100%; accent-color:var(--accent); }
+.up-save { min-width:128px; }
+@media (max-width:700px) {
+  .up-list li { grid-template-columns: 2.9ch 50px minmax(0,1fr); gap:10px; }
+  .up-photo { width:50px; height:68px; }
+  .up-controls { grid-column:1 / -1; }
+  .up-summary { grid-template-columns:60px minmax(0,1fr); }
+}
+.up-file-progress { width:100%; height:8px; accent-color:var(--accent); }
