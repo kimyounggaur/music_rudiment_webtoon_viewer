@@ -64,3 +64,16 @@ export function updateProgress(change: (value: ProgressStore) => ProgressStore) 
 export function useProgress() {
   return useSyncExternalStore(subscribe, readProgressStore, () => initial);
 }
+
+const getBg = () => readProgressStore().bg;
+const getInitialBg = () => initial.bg;
+const getKeepAwake = () => readProgressStore().keepAwake;
+const getInitialKeepAwake = () => initial.keepAwake;
+
+export function useProgressBg() {
+  return useSyncExternalStore(subscribe, getBg, getInitialBg);
+}
+
+export function useKeepAwake() {
+  return useSyncExternalStore(subscribe, getKeepAwake, getInitialKeepAwake);
+}

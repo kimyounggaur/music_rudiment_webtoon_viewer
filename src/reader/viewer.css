@@ -61,9 +61,6 @@
   white-space: nowrap;
 }
 #viewer .vbtn:disabled { opacity: .45; cursor: default; }
-#viewer .theme-switch { padding: 0; background: var(--vbar); border: 0; box-shadow: inset 0 0 0 1px var(--vline); }
-#viewer .theme-option { color: inherit; }
-#viewer .theme-option[aria-pressed="true"] { background: var(--vfill); color: var(--vactive); }
 #viewer #vAuto[aria-pressed="true"], #viewer #vAwake[aria-pressed="true"] { background: var(--vfill); color: var(--vactive); }
 #viewer .vtitle {
   flex: 1;
@@ -73,7 +70,12 @@
   gap: 7px;
   padding: 3px 0;
 }
-#viewer .vtitle b { font: 600 15px/1.2 var(--mono); white-space: nowrap; }
+#viewer .vtitle b {
+  font: 600 15px/1.2 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 #viewer .vtitle span {
   font: 500 14px/1.25 var(--body);
   opacity: .85;

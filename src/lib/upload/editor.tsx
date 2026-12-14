@@ -26,6 +26,10 @@ type Cut = {
   preview: string | Blob;
   source?: { id: string; name: string; bytes: number; total: number; piece: number; count: number };
 };
+type EditorError = { scope: 'copy' | 'submit'; message: string };
+function friendlyError(error: unknown, fallback: string) {
+  return error instanceof Error && /[가-힣]/.test(error.message) ? error.message : fallback;
+}
 const sizeOf = (data: Copy | ImageRef) => 'blob' in data ? data.blob.size : data.bytes;
 const total = (items: Cut[]) => items.reduce((sum, c) => sum + sizeOf(c.data), 0);
 const tooMany = '한 화는 긴 그림을 나눈 조각을 포함해 200컷까지 가능해요.';
@@ -44,7 +48,7 @@ export function EpisodeEditor(props: EditorProps) {
   const [unchangedThumb, setUnchangedThumb] = useState(false);
   const [phase, setPhase] = useState<'idle'|'copy'|'upload'|'save'|'delete'>('idle');
   const [step, setStep] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<EditorError | null>(null);
   const [progress, setProgress] = useState<Progress>();
   const [fractions, setFractions] = useState(new Map<Copy, number>());
   const [pickingThumb, setPickingThumb] = useState(false);
@@ -89,15 +93,17 @@ export function EpisodeEditor(props: EditorProps) {
     const current = controller.current = new AbortController();
     setPhase('copy');
     setProgress(undefined);
-    setError('');
+    setError(null);
     setStep('미리 보기를 준비하고 있어요.');
     try {
       const next = await build(current.signal);
       current.signal.throwIfAborted();
       await applyCuts(next, replaceFirst, current.signal);
     } catch (e) {
-      setError(current.signal.aborted ? '사본 만들기를 취소했어요.'
-        : e instanceof Error ? e.message : '사본을 만들지 못했어요.');
+      setError({
+        scope: 'copy',
+        message: current.signal.aborted ? '사본 만들기를 취소했어요.' : friendlyError(e, '사본을 만들지 못했어요.'),
+      });
     } finally {
       setPhase('idle');
     }
@@ -109,7 +115,7 @@ export function EpisodeEditor(props: EditorProps) {
     );
     const { rejected } = validateSelection(files, prior);
     if (rejected.length) {
-      setError(rejected.map(({ file, reason }) => file.name + ' · ' + reason).join(' / '));
+      setError({ scope: 'copy', message: rejected.map(({ file, reason }) => file.name + ' · ' + reason).join(' / ') });
       return;
     }
     void changeCuts(async signal => {
@@ -146,7 +152,7 @@ export function EpisodeEditor(props: EditorProps) {
 
   function finish(result: { ok: boolean; error?: string; warning?: string; stale?: boolean }) {
     if (!result.ok) {
-      setError(result.error || '저장하지 못했어요.');
+      setError({ scope: 'submit', message: result.error || '저장하지 못했어요.' });
       if (result.stale) setStale(true);
     } else if (result.warning) {
       setCommitNotice(result.warning);
@@ -162,12 +168,14 @@ export function EpisodeEditor(props: EditorProps) {
     setPhase('upload');
     setFractions(new Map());
     setProgress(undefined);
-    setError('');
+    setError(null);
+    let uploadStarted = false;
     try {
       const episodeId = editingId.current ??= newEpisodeId();
       const images = await uploadEpisode({
         driver, workId, episodeId, cuts: cuts.map(c => c.data), thumb, needCover, cover,
-        uploaded: uploaded.current, signal: current.signal, onProgress: setProgress,
+        uploaded: uploaded.current, signal: current.signal,
+        onProgress: value => { uploadStarted = true; setProgress(value); },
         onFileProgress: (copy, value) => setFractions(previous => new Map(previous).set(copy, value)),
       });
       current.signal.throwIfAborted();
@@ -175,9 +183,11 @@ export function EpisodeEditor(props: EditorProps) {
       const action = initial ? updateEpisodeAction : addEpisodeAction;
       finish(await action({ workId, episodeId, expectedRev, no: parsed, title: title.trim(), status, ...images }));
     } catch (e) {
-      const message = current.signal.aborted ? '올리기를 취소했어요.'
-        : e instanceof Error && e.message.includes('두 번') ? e.message : '저장 결과를 확인하지 못했어요. 작품 관리에서 확인해 주세요.';
-      setError(message + ' 목록에 없는 파일은 관리 홈에서 ‘남은 파일 찾기’로 지울 수 있어요.');
+      const base = current.signal.aborted
+        ? '올리기를 취소했어요.'
+        : friendlyError(e, '저장 결과를 확인하지 못했어요. 작품 관리에서 확인해 주세요.');
+      const suffix = uploadStarted ? ' 목록에 없는 파일은 관리 홈에서 ‘남은 파일 찾기’로 지울 수 있어요.' : '';
+      setError({ scope: 'submit', message: base + suffix });
     } finally {
       setPhase('idle');
     }
@@ -186,11 +196,11 @@ export function EpisodeEditor(props: EditorProps) {
   async function remove() {
     if (!initial || busy || !window.confirm(initial.no + '화와 컷 ' + initial.cuts.length + '장이 지워져요. 되돌릴 수 없어요.')) return;
     setPhase('delete');
-    setError('');
+    setError(null);
     try {
       finish(await deleteEpisodeAction({ workId, episodeId: initial.id, expectedRev }));
     } catch {
-      setError('삭제 결과를 확인하지 못했어요. 작품 관리에서 확인해 주세요.');
+      setError({ scope: 'submit', message: '삭제 결과를 확인하지 못했어요. 작품 관리에서 확인해 주세요.' });
     } finally {
       setPhase('idle');
     }
@@ -219,7 +229,7 @@ export function EpisodeEditor(props: EditorProps) {
           <span role="status">{step}</span>
           <button className="adm-btn" onClick={() => controller.current?.abort()}>취소</button>
         </div>}
-        {error && !progress && <p className="adm-error" data-testid="copy-error" role="alert">{error}</p>}
+        {error?.scope === 'copy' && <p className="adm-error" data-testid="copy-error" role="alert">{error.message}</p>}
         {!!cuts.length && <ol className="up-list">
           {cuts.map(({ id, data, source, preview }, i) => (
             <li key={id} data-testid="ep-cut">
@@ -282,7 +292,7 @@ export function EpisodeEditor(props: EditorProps) {
         {!cuts.length && <p className="adm-note">한 컷 이상 넣어야 저장할 수 있어요.</p>}
         {pickingThumb && <p className="adm-note">먼저 썸네일을 적용하거나 자르기를 취소해 주세요.</p>}
         {driver === 'none' && <p className="adm-error">저장소가 연결되지 않았어요.</p>}
-        {error && progress && <p className="adm-error" role="alert" data-testid="ep-error">{error}</p>}
+        {error?.scope === 'submit' && <p className="adm-error" role="alert" data-testid="ep-error">{error.message}</p>}
         {stale && <button className="adm-btn" onClick={() => window.location.reload()}>최신 목록 다시 불러오기</button>}
         {phase === 'upload' && progress && (
           <div className="up-progress">

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MAX_CUT_WIDTH, scrollForFill, TOP_SPACER, type AutoSpeed, type CutSize } from '@/core/reader';
-import { useProgress } from '@/lib/use-progress';
+import { useSavedTheme } from '@/lib/theme';
+import { useKeepAwake, useProgressBg } from '@/lib/use-progress';
 import { useReading } from './use-reading';
 import { AutoButton, AwakeButton } from './reading-tools';
 import { ThemeSwitch } from './theme-switch';
@@ -30,7 +31,10 @@ export function Viewer({ progressKey, slug, workTitle, no, title, cuts, prev, ne
   const list = `/w/${slug}`;
   const router = useRouter();
   const { rootRef, showBars, toggleBars } = useReading(progressKey, cuts);
-  const { bg, keepAwake } = useProgress();
+  const savedTheme = useSavedTheme();
+  const storedBg = useProgressBg();
+  const keepAwake = useKeepAwake();
+  const bg = savedTheme !== null ? (savedTheme === 'light' ? 'white' : 'black') : storedBg;
   const [speed, setSpeed] = useState<AutoSpeed>('normal');
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export function Viewer({ progressKey, slug, workTitle, no, title, cuts, prev, ne
   }, [list, router]);
 
   return (
-    <main id="viewer" ref={rootRef} data-bg={bg} data-bars="on"
+    <main id="viewer" ref={rootRef} data-bg={bg}
       aria-label={`${workTitle} · ${no}화${title && ' · ' + title}`}>
       <header className="vbar vbar-top" onFocus={showBars}>
         <div className="vrow">

@@ -110,3 +110,20 @@ test('편집 중 로그인이 풀리면 서버에서 저장을 거절', async ({
   await expect(page.getByTestId('ep-error')).toContainText('관리자 로그인');
   expect(await (await page.request.get('/w/' + slug)).text()).not.toContain('금지된 변경');
 });
+
+test('삭제 중 로그인이 풀리면 버튼 옆에 오류를 보이고 화를 지우지 않는다', async ({ page, context }) => {
+  await login(page);
+  const slug = 'delete-signed-out-' + Date.now();
+  const workId = await createWork(page, slug);
+  const work = '/admin/works/' + workId;
+  await add(page, work, 1);
+  await page.getByTestId('admin-ep-1').click();
+  await expect(page.getByTestId('ep-error')).toHaveCount(0);
+  await context.clearCookies();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByTestId('ep-delete').click();
+  await expect(page.getByTestId('ep-error')).toBeVisible();
+  await expect(page.getByTestId('ep-error')).toContainText('관리자 로그인');
+  await page.goto('/w/' + slug);
+  await expect(page.locator('#eps .ep[data-ep="1"]')).toContainText('1화');
+});

@@ -60,8 +60,15 @@ function subscribe(listener: () => void) {
   };
 }
 
+const serverTheme = (): Theme => 'light';
+const serverSavedTheme = (): Theme | null => null;
+
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, snapshot, () => 'light');
+  return useSyncExternalStore(subscribe, snapshot, serverTheme);
+}
+
+export function useSavedTheme(): Theme | null {
+  return useSyncExternalStore(subscribe, savedTheme, serverSavedTheme);
 }
 
 export function selectTheme(theme: Theme) {

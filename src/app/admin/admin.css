@@ -1,5 +1,4 @@
 .admin-shell {
-  --danger: light-dark(#b5232c, #ffa2a2);
   --tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
   max-width: 880px;
   margin: 0 auto;

@@ -11,12 +11,12 @@
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212;}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212;}
 :root{ /* 조용한 서랍장 회색 위에 코발트 하나. 회차 번호는 색인표처럼 큰 고정폭 숫자. 그림이 주인공이라 나머지는 낮춘다. */
-  --paper:#F3F4F7; --surface:#FFFFFF; --ink:#14161C; --ink-2:#5B6170; --line:#D9DCE4; --accent:#2F4BFF; --on-accent:#FFFFFF;
+  --paper:#F3F4F7; --surface:#FFFFFF; --ink:#14161C; --ink-2:#5B6170; --line:#D9DCE4; --accent:#2F4BFF; --on-accent:#FFFFFF; --danger:#B5232C;
   --display:"Do Hyeon","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,"Apple SD Gothic Neo","Noto Sans KR",monospace; color-scheme:light }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --paper:#0E1014; --surface:#171A21; --ink:#ECEEF3; --ink-2:#9AA1B2; --line:#2A2F3A; --accent:#8090FF; --on-accent:#0B0D12; color-scheme:dark } }
-:root[data-theme="dark"]{ --paper:#0E1014; --surface:#171A21; --ink:#ECEEF3; --ink-2:#9AA1B2; --line:#2A2F3A; --accent:#8090FF; --on-accent:#0B0D12; color-scheme:dark }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --paper:#0E1014; --surface:#171A21; --ink:#ECEEF3; --ink-2:#9AA1B2; --line:#2A2F3A; --accent:#8090FF; --on-accent:#0B0D12; --danger:#FFA2A2; color-scheme:dark } }
+:root[data-theme="dark"]{ --paper:#0E1014; --surface:#171A21; --ink:#ECEEF3; --ink-2:#9AA1B2; --line:#2A2F3A; --accent:#8090FF; --on-accent:#0B0D12; --danger:#FFA2A2; color-scheme:dark }
 .theme-switch{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:2px}
 .theme-option{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:9px;color:var(--ink-2)}
 .theme-option[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
