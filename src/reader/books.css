@@ -39,6 +39,7 @@
 }
 #lib .logo picture { flex: none; }
 #lib .label { color: var(--ink-2); font: 600 13px/1.3 var(--body); white-space: nowrap; }
+#lib .header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 #lib .resume {
   margin-top: 18px;
   display: flex;
@@ -107,6 +108,7 @@
   font-size: 13px;
   color: var(--ink-2);
 }
+#work .work-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #work .backbtn {
   display: inline-flex;
   align-items: center;

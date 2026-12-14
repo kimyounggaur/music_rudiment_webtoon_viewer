@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { setBg } from '@/core/progress';
 import { MAX_CUT_WIDTH, scrollForFill, TOP_SPACER, type AutoSpeed, type CutSize } from '@/core/reader';
-import { updateProgress, useProgress } from '@/lib/use-progress';
+import { useProgress } from '@/lib/use-progress';
 import { useReading } from './use-reading';
 import { AutoButton, AwakeButton } from './reading-tools';
+import { ThemeSwitch } from './theme-switch';
 
 type Props = {
   progressKey: string;
@@ -57,9 +57,7 @@ export function Viewer({ progressKey, slug, workTitle, no, title, cuts, prev, ne
           <span className="vcount" id="vCount">1 / {cuts.length} 컷</span>
           <AutoButton speed={speed} />
           <AwakeButton enabled={keepAwake} />
-          <button id="vBg" type="button" className="vbtn" aria-label="배경색 바꾸기"
-            title="배경색 바꾸기" aria-pressed={bg === 'white'}
-            onClick={() => updateProgress(s => setBg(s, s.bg === 'black' ? 'white' : 'black'))}>배경</button>
+          <ThemeSwitch viewer />
         </div>
       </header>
       <div aria-hidden="true" style={{ height: TOP_SPACER }} />

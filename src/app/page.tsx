@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getCatalog, getLibrary, imageUrl } from '@/lib/data';
 import { Cover } from '@/reader/covers';
 import { ResumeCard } from '@/reader/bookshelf';
+import { ThemeSwitch } from '@/reader/theme-switch';
 import '@/reader/books.css';
 
 export { homeMetadata as generateMetadata } from '@/lib/seo';
@@ -20,7 +21,7 @@ export default async function Library() {
           <picture><img width={32} height={32} alt="" src="/icon.svg" /></picture>
           <span>{site.title}</span>
         </h1>
-        <span className="label">서재</span>
+        <div className="header-actions"><span className="label">서재</span><ThemeSwitch /></div>
       </header>
       {site.description && <p className="desc">{site.description}</p>}
       {works.length === 0 ? <p className="empty">준비 중이에요</p> : (

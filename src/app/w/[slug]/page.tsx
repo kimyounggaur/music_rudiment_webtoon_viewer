@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { getWorkBySlug, imageUrl } from '@/lib/data';
 import { Cover } from '@/reader/covers';
 import { EpisodeList } from '@/reader/bookshelf';
+import { ThemeSwitch } from '@/reader/theme-switch';
 import '@/reader/books.css';
 
 export { workMetadata as generateMetadata } from '@/lib/seo';
@@ -46,7 +47,10 @@ async function WorkDetails({ params }: Props) {
 export default function WorkPage({ params }: Props) {
   return (
     <main id="work" className="reader-page">
-      <Link className="backbtn" href="/" prefetch={false}>‹ 서재</Link>
+      <header className="work-top">
+        <Link className="backbtn" href="/" prefetch={false}>‹ 서재</Link>
+        <ThemeSwitch />
+      </header>
       <Suspense fallback={<p className="empty" role="status">작품을 불러오고 있어요</p>}>
         <WorkDetails params={params} />
       </Suspense>
